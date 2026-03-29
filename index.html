@@ -374,6 +374,38 @@
       color: var(--tg-hint);
     }
     .no-results .emoji { font-size: 48px; margin-bottom: 10px; }
+
+    /* Bottom Nav Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--tg-secondary-bg);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      z-index: 200;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 10px 4px 8px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--tg-hint);
+      font-size: 10px;
+      font-weight: 600;
+      gap: 3px;
+      transition: color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-btn:active { color: var(--accent); }
+    .nav-btn .nav-icon { font-size: 22px; line-height: 1; }
+    .nav-btn.primary { color: var(--accent); }
+    /* Push content above nav bar */
+    body { padding-bottom: 70px; }
+    .cart-fab { bottom: 80px; }
   </style>
 </head>
 <body>
@@ -457,6 +489,26 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <!-- Bottom Nav Bar -->
+  <div class="bottom-nav">
+    <button class="nav-btn primary" onclick="navShop()">
+      <span class="nav-icon">🛍️</span>
+      <span>Shop</span>
+    </button>
+    <button class="nav-btn" onclick="navGame()">
+      <span class="nav-icon">🎮</span>
+      <span>Tap Rush</span>
+    </button>
+    <button class="nav-btn" onclick="navBot()">
+      <span class="nav-icon">🤖</span>
+      <span>Bot</span>
+    </button>
+    <button class="nav-btn" onclick="navChannel()">
+      <span class="nav-icon">📢</span>
+      <span>Channel</span>
+    </button>
+  </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -678,6 +730,37 @@
       if (!tg) showToast(`Send /add ${selectedProduct.id} to @Titan_express_shop_bot`);
       closeModal();
     });
+
+    // ── Nav Bar ───────────────────────────────────────────────────────────────
+    function navShop() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.querySelectorAll(".filter-tab").forEach(b => b.classList.remove("active"));
+      document.querySelector(".filter-tab[data-cat='All']").classList.add("active");
+      activeFilter = "All"; searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      renderGrid();
+    }
+    function navGame() {
+      if (tg) {
+        tg.openLink("https://juniorf908908.github.io/titan-express-game/");
+      } else {
+        window.open("https://juniorf908908.github.io/titan-express-game/", "_blank");
+      }
+    }
+    function navBot() {
+      if (tg) {
+        tg.openTelegramLink("https://t.me/Titan_express_shop_bot");
+      } else {
+        window.open("https://t.me/Titan_express_shop_bot", "_blank");
+      }
+    }
+    function navChannel() {
+      if (tg) {
+        tg.openTelegramLink("https://t.me/TitanExpressStore");
+      } else {
+        window.open("https://t.me/TitanExpressStore", "_blank");
+      }
+    }
 
     // ── Init ──────────────────────────────────────────────────────────────────
     renderGrid();
