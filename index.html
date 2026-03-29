@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0088cc" />
+  <title>Titan Express Store</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --tg-bg: var(--tg-theme-bg-color, #1a1a2e);
+      --tg-text: var(--tg-theme-text-color, #ffffff);
+      --tg-hint: var(--tg-theme-hint-color, #8b9ab1);
+      --tg-link: var(--tg-theme-link-color, #0088cc);
+      --tg-btn: var(--tg-theme-button-color, #0088cc);
+      --tg-btn-text: var(--tg-theme-button-text-color, #ffffff);
+      --tg-secondary-bg: var(--tg-theme-secondary-bg-color, #16213e);
+      --accent: #00d4ff;
+      --gold: #ffd700;
+      --success: #00e676;
+      --card-bg: rgba(255,255,255,0.05);
+      --card-border: rgba(255,255,255,0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--tg-bg);
+      color: var(--tg-text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overscroll-behavior-y: none;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+      padding: 16px;
+      text-align: center;
+      border-bottom: 1px solid var(--card-border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+    .header p { font-size: 12px; color: var(--tg-hint); margin-top: 2px; }
+    .header .tag {
+      display: inline-block; background: var(--accent); color: #000;
+      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+      margin-top: 6px; text-transform: uppercase; letter-spacing: 1px;
+    }
+
+    /* Search & Filter */
+    .controls {
+      padding: 12px 16px;
+      background: var(--tg-secondary-bg);
+      display: flex; gap: 8px; flex-direction: column;
+    }
+    .search-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: var(--tg-text);
+      font-size: 14px;
+      width: 100%;
+      outline: none;
+    }
+    .search-box::placeholder { color: var(--tg-hint); }
+    .filter-tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filter-tabs::-webkit-scrollbar { display: none; }
+    .filter-tab {
+      flex-shrink: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--tg-hint);
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .filter-tab.active {
+      background: var(--tg-btn);
+      border-color: var(--tg-btn);
+      color: var(--tg-btn-text);
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      display: flex; gap: 0;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--card-border);
+    }
+    .stat-item {
+      flex: 1; text-align: center;
+      padding: 10px 8px;
+      border-right: 1px solid var(--card-border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-value { font-size: 16px; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 10px; color: var(--tg-hint); margin-top: 2px; }
+
+    /* Grid */
+    .products-grid {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Product Card */
+    .product-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      position: relative;
+    }
+    .product-card:active { transform: scale(0.97); }
+    .product-card.featured { border-color: var(--gold); }
+    .product-card.featured::before {
+      content: '⭐ Featured';
+      position: absolute; top: 8px; right: 8px;
+      background: var(--gold); color: #000;
+      font-size: 9px; font-weight: 700;
+      padding: 2px 6px; border-radius: 10px;
+      z-index: 1;
+    }
+
+    .card-emoji {
+      font-size: 36px;
+      text-align: center;
+      padding: 16px 12px 8px;
+      line-height: 1;
+    }
+    .card-body { padding: 0 12px 12px; }
+    .card-name {
+      font-size: 12px; font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .card-desc {
+      font-size: 10px; color: var(--tg-hint);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .card-category {
+      display: inline-block;
+      background: rgba(0,136,204,0.15);
+      color: var(--accent);
+      font-size: 9px; font-weight: 600;
+      padding: 2px 7px; border-radius: 8px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-price {
+      font-size: 14px; font-weight: 800;
+      color: var(--success);
+    }
+    .card-stars {
+      font-size: 10px; color: var(--gold);
+    }
+    .btn-add {
+      background: var(--tg-btn);
+      color: var(--tg-btn-text);
+      border: none; border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px; font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-add:active { opacity: 0.8; }
+    .btn-add.added {
+      background: var(--success);
+      color: #000;
+    }
+
+    /* Detail Modal */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 200;
+      display: flex; align-items: flex-end;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--tg-secondary-bg);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      padding: 20px;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-handle {
+      width: 36px; height: 4px;
+      background: var(--card-border);
+      border-radius: 2px;
+      margin: 0 auto 16px;
+    }
+    .modal-emoji { font-size: 52px; text-align: center; margin-bottom: 12px; }
+    .modal-name { font-size: 20px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+    .modal-category {
+      text-align: center; margin-bottom: 12px;
+    }
+    .modal-category span {
+      background: rgba(0,136,204,0.15);
+      color: var(--accent);
+      font-size: 11px; padding: 4px 12px;
+      border-radius: 12px;
+    }
+    .modal-desc {
+      font-size: 14px; color: var(--tg-hint);
+      line-height: 1.6; text-align: center;
+      margin-bottom: 16px;
+    }
+    .modal-price-row {
+      display: flex; gap: 12px; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .modal-price {
+      font-size: 28px; font-weight: 900;
+      color: var(--success);
+    }
+    .modal-stars {
+      background: rgba(255,215,0,0.1);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 14px; font-weight: 700;
+      color: var(--gold);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .btn-buy {
+      width: 100%;
+      background: var(--tg-btn);
+      color: var(--tg-btn-text);
+      border: none; border-radius: 14px;
+      padding: 16px;
+      font-size: 16px; font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-buy:active { opacity: 0.85; }
+    .btn-buy.stars-btn {
+      background: linear-gradient(135deg, #b8860b, #ffd700);
+      color: #000;
+    }
+    .btn-close-modal {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--tg-hint);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Cart FAB */
+    .cart-fab {
+      position: fixed;
+      bottom: 20px; right: 16px;
+      width: 56px; height: 56px;
+      background: var(--tg-btn);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0,136,204,0.5);
+      z-index: 150;
+      border: none;
+      transition: transform 0.15s;
+    }
+    .cart-fab:active { transform: scale(0.93); }
+    .cart-count {
+      position: absolute;
+      top: -4px; right: -4px;
+      background: #ff4444;
+      color: #fff;
+      font-size: 11px; font-weight: 700;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      display: none;
+    }
+    .cart-count.visible { display: flex; }
+
+    /* Cart Sheet */
+    .cart-sheet {
+      position: fixed; inset: 0;
+      z-index: 250;
+      display: flex; align-items: flex-end;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .cart-sheet.open { opacity: 1; pointer-events: all; }
+    .cart-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.8); }
+    .cart-panel {
+      position: relative;
+      background: var(--tg-secondary-bg);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      padding: 20px;
+      transform: translateY(100%);
+      transition: transform 0.3s ease;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .cart-sheet.open .cart-panel { transform: translateY(0); }
+    .cart-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    .cart-title { font-size: 18px; font-weight: 700; }
+    .cart-clear { font-size: 12px; color: #ff4444; cursor: pointer; }
+    .cart-item {
+      display: flex; gap: 10px; align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .cart-item-emoji { font-size: 28px; }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-size: 13px; font-weight: 600; }
+    .cart-item-price { font-size: 12px; color: var(--success); margin-top: 2px; }
+    .cart-item-remove { color: var(--tg-hint); cursor: pointer; font-size: 18px; padding: 4px; }
+    .cart-total {
+      display: flex; justify-content: space-between;
+      padding: 14px 0;
+      font-size: 16px; font-weight: 700;
+    }
+    .btn-checkout {
+      width: 100%;
+      background: var(--success);
+      color: #000;
+      border: none; border-radius: 14px;
+      padding: 16px;
+      font-size: 16px; font-weight: 800;
+      cursor: pointer; margin-bottom: 10px;
+    }
+    .cart-empty { text-align: center; padding: 30px; color: var(--tg-hint); }
+    .cart-empty .emoji { font-size: 48px; margin-bottom: 10px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 80px; left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--success); color: #000;
+      padding: 10px 20px; border-radius: 20px;
+      font-size: 13px; font-weight: 700;
+      z-index: 300;
+      opacity: 0; transition: all 0.3s;
+      pointer-events: none; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .no-results {
+      text-align: center; padding: 40px 20px;
+      color: var(--tg-hint);
+    }
+    .no-results .emoji { font-size: 48px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>⚡ Titan Express Store</h1>
+    <p>Premium AI Services & Digital Products</p>
+    <span class="tag">Powered by HELIOS</span>
+  </div>
+
+  <div class="controls">
+    <input class="search-box" type="text" id="searchInput" placeholder="🔍  Search products..." />
+    <div class="filter-tabs" id="filterTabs">
+      <button class="filter-tab active" data-cat="All">All</button>
+      <button class="filter-tab" data-cat="AI Services">🤖 AI Services</button>
+      <button class="filter-tab" data-cat="Digital Products">📦 Digital</button>
+      <button class="filter-tab" data-cat="Business Tools">🛠️ Tools</button>
+      <button class="filter-tab" data-cat="Consulting">💼 Consulting</button>
+      <button class="filter-tab" data-cat="Premium Access">👑 Premium</button>
+      <button class="filter-tab" data-cat="Finance">📈 Finance</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-value" id="statProducts">15</div>
+      <div class="stat-label">Products</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="statCart">0</div>
+      <div class="stat-label">In Cart</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="statTotal">$0</div>
+      <div class="stat-label">Total</div>
+    </div>
+  </div>
+
+  <div class="products-grid" id="productsGrid"></div>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-emoji" id="modalEmoji"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-category"><span id="modalCategory"></span></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-price-row">
+        <div class="modal-price" id="modalPrice"></div>
+        <div class="modal-stars" id="modalStars"></div>
+      </div>
+      <button class="btn-buy" id="btnBuyUSD">🛒 Add to Cart (USD)</button>
+      <button class="btn-buy stars-btn" id="btnBuyStars">⭐ Pay with Stars</button>
+      <button class="btn-close-modal" id="btnCloseModal">Close</button>
+    </div>
+  </div>
+
+  <!-- Cart -->
+  <button class="cart-fab" id="cartFab">
+    🛒
+    <span class="cart-count" id="cartCount">0</span>
+  </button>
+
+  <div class="cart-sheet" id="cartSheet">
+    <div class="cart-bg" id="cartBg"></div>
+    <div class="cart-panel">
+      <div class="modal-handle"></div>
+      <div class="cart-header">
+        <div class="cart-title">🛒 Your Cart</div>
+        <div class="cart-clear" id="cartClear">Clear All</div>
+      </div>
+      <div id="cartItems"></div>
+      <div class="cart-total" id="cartTotal" style="display:none">
+        <span>Total</span>
+        <span id="cartTotalAmount"></span>
+      </div>
+      <button class="btn-checkout" id="btnCheckout" style="display:none">
+        ✅ Checkout via Bot
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // ── Products ──────────────────────────────────────────────────────────────
+    const PRODUCTS = [
+      { id:"ai-chatbot-001",    emoji:"🤖", name:"Titan AI Chatbot",            desc:"Custom Telegram AI chatbot with full personality tuning, auto-replies, and lead capture",                          price:299,  stars:300, cat:"AI Services",     featured:true },
+      { id:"shopify-setup-001", emoji:"🛍️", name:"AI Shopify Store Setup",       desc:"Full Shopify store with AI product descriptions, SEO optimization, and automated email flows",                    price:349,  stars:350, cat:"AI Services",     featured:true },
+      { id:"dify-setup-001",    emoji:"⚡", name:"Custom Dify AI App",           desc:"We build a fully custom AI chatbot/workflow app on Dify for your business — deployed and ready",                  price:499,  stars:500, cat:"AI Services",     featured:true },
+      { id:"lead-gen-001",      emoji:"🎯", name:"Lead Generation Bot",          desc:"Custom Telegram bot that captures leads, qualifies them with AI questions, and sends them to your CRM",            price:199,  stars:200, cat:"AI Services",     featured:false },
+      { id:"automation-suite-001", emoji:"⚙️", name:"Titan Automation Suite",   desc:"Complete n8n workflow automation — social posting, lead nurturing, email sequences",                               price:149,  stars:150, cat:"Business Tools",  featured:false },
+      { id:"content-pack-001",  emoji:"📝", name:"Viral Content Starter Pack",   desc:"30 days of AI-generated viral content scripts, hooks & templates for Instagram, TikTok & Twitter",               price:49.99,stars:50,  cat:"Digital Products",featured:false },
+      { id:"social-growth-001", emoji:"📱", name:"Social Media Growth Bundle",   desc:"90-day AI content calendar + hashtag strategy + posting schedule for 3 platforms. Grow to 10K.",                 price:79.99,stars:80,  cat:"Digital Products",featured:false },
+      { id:"prompt-pack-001",   emoji:"💡", name:"Ultimate AI Prompt Pack",      desc:"500+ battle-tested prompts for ChatGPT, Claude & Gemini — business, creative, sales, and marketing",             price:29.99,stars:30,  cat:"Digital Products",featured:false },
+      { id:"video-script-001",  emoji:"🎬", name:"YouTube/TikTok Script Pack",   desc:"10 fully scripted viral video scripts with hooks, CTA, and B-roll suggestions",                                  price:39.99,stars:40,  cat:"Digital Products",featured:false },
+      { id:"email-seq-001",     emoji:"📧", name:"AI Email Sequence Pack",       desc:"7-email welcome sequence + 5-email sales funnel, fully AI-written and personalized for your brand",               price:44.99,stars:45,  cat:"Digital Products",featured:false },
+      { id:"brand-kit-001",     emoji:"🎨", name:"AI Brand Identity Kit",        desc:"Complete brand kit — logo concepts, color palette, fonts, social templates, and brand voice guide",               price:59.99,stars:60,  cat:"Digital Products",featured:false },
+      { id:"crypto-signals-001",emoji:"📈", name:"Titan Crypto Signal Pack",     desc:"30-day AI-powered crypto market signals, entry/exit alerts via Telegram — Bitcoin, ETH, altcoins",               price:89.99,stars:90,  cat:"Finance",         featured:false },
+      { id:"consulting-001",    emoji:"💼", name:"1-Hour AI Strategy Session",   desc:"Personal 1-on-1 consultation on implementing AI in your business with a custom action plan",                      price:150,  stars:150, cat:"Consulting",      featured:true  },
+      { id:"avatar-mint-001",   emoji:"👾", name:"Eve Avatar Early Access",      desc:"Early access to Eve AI companion desktop avatar — personalized AI presence for your desktop",                     price:99,   stars:100, cat:"Premium Access",  featured:false },
+      { id:"titan-vip-001",     emoji:"👑", name:"Titan VIP Monthly Access",     desc:"Monthly: unlimited AI consultations, priority support, early access to all new tools & products",                 price:97,   stars:97,  cat:"Premium Access",  featured:true  },
+    ];
+
+    let cart = [];
+    let activeFilter = "All";
+    let searchQuery = "";
+    let selectedProduct = null;
+
+    // ── Render ────────────────────────────────────────────────────────────────
+    function getEmoji(p) { return p.emoji; }
+
+    function filteredProducts() {
+      return PRODUCTS.filter(p => {
+        const matchCat = activeFilter === "All" || p.cat === activeFilter;
+        const q = searchQuery.toLowerCase();
+        const matchSearch = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("productsGrid");
+      const products = filteredProducts();
+      if (products.length === 0) {
+        grid.innerHTML = `<div class="no-results" style="grid-column:1/-1"><div class="emoji">🔍</div><p>No products found</p></div>`;
+        return;
+      }
+      grid.innerHTML = products.map(p => {
+        const inCart = cart.some(c => c.id === p.id);
+        return `
+        <div class="product-card ${p.featured ? 'featured' : ''}" onclick="openModal('${p.id}')">
+          <div class="card-emoji">${p.emoji}</div>
+          <div class="card-body">
+            <div class="card-name">${p.name}</div>
+            <div class="card-desc">${p.desc}</div>
+            <div class="card-category">${p.cat}</div>
+            <div class="card-footer">
+              <div>
+                <div class="card-price">$${p.price % 1 === 0 ? p.price : p.price.toFixed(2)}</div>
+                <div class="card-stars">⭐ ${p.stars}</div>
+              </div>
+              <button class="btn-add ${inCart ? 'added' : ''}" onclick="event.stopPropagation(); addToCart('${p.id}')">${inCart ? '✓' : '+'}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById("statProducts").textContent = filteredProducts().length;
+      document.getElementById("statCart").textContent = cart.length;
+      const total = cart.reduce((s, c) => s + (PRODUCTS.find(p=>p.id===c.id)?.price||0), 0);
+      document.getElementById("statTotal").textContent = total > 0 ? "$" + total.toFixed(0) : "$0";
+      const countEl = document.getElementById("cartCount");
+      countEl.textContent = cart.length;
+      countEl.classList.toggle("visible", cart.length > 0);
+    }
+
+    // ── Cart ──────────────────────────────────────────────────────────────────
+    function addToCart(id) {
+      if (!cart.some(c => c.id === id)) {
+        cart.push({ id });
+        showToast("Added to cart 🛒");
+        tg?.HapticFeedback?.impactOccurred("light");
+      } else {
+        cart = cart.filter(c => c.id !== id);
+        showToast("Removed from cart");
+      }
+      renderGrid();
+      renderCart();
+    }
+
+    function renderCart() {
+      const items = document.getElementById("cartItems");
+      const total = cart.reduce((s,c) => s + (PRODUCTS.find(p=>p.id===c.id)?.price||0), 0);
+      if (cart.length === 0) {
+        items.innerHTML = `<div class="cart-empty"><div class="emoji">🛒</div><p>Your cart is empty</p><p style="font-size:12px;margin-top:6px">Browse products and add them here</p></div>`;
+        document.getElementById("cartTotal").style.display = "none";
+        document.getElementById("btnCheckout").style.display = "none";
+        return;
+      }
+      items.innerHTML = cart.map(c => {
+        const p = PRODUCTS.find(x => x.id === c.id);
+        return `<div class="cart-item">
+          <div class="cart-item-emoji">${p.emoji}</div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${p.name}</div>
+            <div class="cart-item-price">$${p.price % 1 === 0 ? p.price : p.price.toFixed(2)}</div>
+          </div>
+          <div class="cart-item-remove" onclick="removeFromCart('${p.id}')">✕</div>
+        </div>`;
+      }).join("");
+      document.getElementById("cartTotal").style.display = "flex";
+      document.getElementById("cartTotalAmount").textContent = "$" + total.toFixed(2);
+      document.getElementById("btnCheckout").style.display = "block";
+      updateStats();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(c => c.id !== id);
+      renderCart();
+      renderGrid();
+    }
+
+    // ── Modal ─────────────────────────────────────────────────────────────────
+    function openModal(id) {
+      selectedProduct = PRODUCTS.find(p => p.id === id);
+      if (!selectedProduct) return;
+      const p = selectedProduct;
+      document.getElementById("modalEmoji").textContent = p.emoji;
+      document.getElementById("modalName").textContent = p.name;
+      document.getElementById("modalCategory").textContent = p.cat;
+      document.getElementById("modalDesc").textContent = p.desc;
+      document.getElementById("modalPrice").textContent = "$" + (p.price % 1 === 0 ? p.price : p.price.toFixed(2));
+      document.getElementById("modalStars").innerHTML = `⭐ ${p.stars} Stars`;
+      document.getElementById("modalOverlay").classList.add("open");
+      tg?.HapticFeedback?.impactOccurred("light");
+    }
+
+    function closeModal() {
+      document.getElementById("modalOverlay").classList.remove("open");
+      selectedProduct = null;
+    }
+
+    // ── Checkout ──────────────────────────────────────────────────────────────
+    function checkout() {
+      if (cart.length === 0) return;
+      const ids = cart.map(c => c.id).join(",");
+      const total = cart.reduce((s,c) => s + (PRODUCTS.find(p=>p.id===c.id)?.price||0), 0);
+      // Send data to bot
+      tg?.sendData(JSON.stringify({ action: "checkout", items: cart, total: total.toFixed(2) }));
+      if (!tg) {
+        // Fallback: generate a bot deep link
+        const msg = cart.map(c => `/add ${c.id}`).join("\n") + "\n/checkout";
+        showToast("Open @Titan_express_shop_bot and use:\n" + msg);
+      }
+    }
+
+    // ── Toast ─────────────────────────────────────────────────────────────────
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    // ── Events ────────────────────────────────────────────────────────────────
+    document.getElementById("searchInput").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderGrid();
+    });
+
+    document.getElementById("filterTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".filter-tab");
+      if (!btn) return;
+      document.querySelectorAll(".filter-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.cat;
+      renderGrid();
+    });
+
+    document.getElementById("cartFab").addEventListener("click", () => {
+      renderCart();
+      document.getElementById("cartSheet").classList.add("open");
+    });
+    document.getElementById("cartBg").addEventListener("click", () => {
+      document.getElementById("cartSheet").classList.remove("open");
+    });
+    document.getElementById("cartClear").addEventListener("click", () => {
+      cart = [];
+      renderCart();
+      renderGrid();
+    });
+    document.getElementById("btnCheckout").addEventListener("click", () => {
+      document.getElementById("cartSheet").classList.remove("open");
+      checkout();
+    });
+
+    document.getElementById("modalOverlay").addEventListener("click", e => {
+      if (e.target === document.getElementById("modalOverlay")) closeModal();
+    });
+    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+    document.getElementById("btnBuyUSD").addEventListener("click", () => {
+      if (selectedProduct) {
+        addToCart(selectedProduct.id);
+        closeModal();
+      }
+    });
+    document.getElementById("btnBuyStars").addEventListener("click", () => {
+      if (!selectedProduct) return;
+      tg?.sendData(JSON.stringify({ action: "buy_stars", product_id: selectedProduct.id, stars: selectedProduct.stars }));
+      if (!tg) showToast(`Send /add ${selectedProduct.id} to @Titan_express_shop_bot`);
+      closeModal();
+    });
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+    renderGrid();
+    tg?.MainButton?.hide();
+  </script>
+</body>
+</html>
