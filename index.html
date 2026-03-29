@@ -411,7 +411,7 @@
 <body>
   <div class="header">
     <h1>⚡ Titan Express Store</h1>
-    <p>Premium AI Services & Digital Products</p>
+    <p>AI-generated digital products — delivered instantly</p>
     <span class="tag">Powered by HELIOS</span>
   </div>
 
@@ -419,12 +419,12 @@
     <input class="search-box" type="text" id="searchInput" placeholder="🔍  Search products..." />
     <div class="filter-tabs" id="filterTabs">
       <button class="filter-tab active" data-cat="All">All</button>
-      <button class="filter-tab" data-cat="AI Services">🤖 AI Services</button>
-      <button class="filter-tab" data-cat="Digital Products">📦 Digital</button>
+      <button class="filter-tab" data-cat="Content Creation">📝 Content</button>
+      <button class="filter-tab" data-cat="Prompt Packs">💡 Prompts</button>
+      <button class="filter-tab" data-cat="Sales & Outreach">📩 Sales</button>
+      <button class="filter-tab" data-cat="Email Marketing">📧 Email</button>
       <button class="filter-tab" data-cat="Business Tools">🛠️ Tools</button>
-      <button class="filter-tab" data-cat="Consulting">💼 Consulting</button>
-      <button class="filter-tab" data-cat="Premium Access">👑 Premium</button>
-      <button class="filter-tab" data-cat="Finance">📈 Finance</button>
+      <button class="filter-tab" data-cat="Research">🔍 Research</button>
     </div>
   </div>
 
@@ -519,21 +519,14 @@
 
     // ── Products ──────────────────────────────────────────────────────────────
     const PRODUCTS = [
-      { id:"ai-chatbot-001",    emoji:"🤖", name:"Titan AI Chatbot",            desc:"Custom Telegram AI chatbot with full personality tuning, auto-replies, and lead capture",                          price:299,  stars:300, cat:"AI Services",     featured:true },
-      { id:"shopify-setup-001", emoji:"🛍️", name:"AI Shopify Store Setup",       desc:"Full Shopify store with AI product descriptions, SEO optimization, and automated email flows",                    price:349,  stars:350, cat:"AI Services",     featured:true },
-      { id:"dify-setup-001",    emoji:"⚡", name:"Custom Dify AI App",           desc:"We build a fully custom AI chatbot/workflow app on Dify for your business — deployed and ready",                  price:499,  stars:500, cat:"AI Services",     featured:true },
-      { id:"lead-gen-001",      emoji:"🎯", name:"Lead Generation Bot",          desc:"Custom Telegram bot that captures leads, qualifies them with AI questions, and sends them to your CRM",            price:199,  stars:200, cat:"AI Services",     featured:false },
-      { id:"automation-suite-001", emoji:"⚙️", name:"Titan Automation Suite",   desc:"Complete n8n workflow automation — social posting, lead nurturing, email sequences",                               price:149,  stars:150, cat:"Business Tools",  featured:false },
-      { id:"content-pack-001",  emoji:"📝", name:"Viral Content Starter Pack",   desc:"30 days of AI-generated viral content scripts, hooks & templates for Instagram, TikTok & Twitter",               price:49.99,stars:50,  cat:"Digital Products",featured:false },
-      { id:"social-growth-001", emoji:"📱", name:"Social Media Growth Bundle",   desc:"90-day AI content calendar + hashtag strategy + posting schedule for 3 platforms. Grow to 10K.",                 price:79.99,stars:80,  cat:"Digital Products",featured:false },
-      { id:"prompt-pack-001",   emoji:"💡", name:"Ultimate AI Prompt Pack",      desc:"500+ battle-tested prompts for ChatGPT, Claude & Gemini — business, creative, sales, and marketing",             price:29.99,stars:30,  cat:"Digital Products",featured:false },
-      { id:"video-script-001",  emoji:"🎬", name:"YouTube/TikTok Script Pack",   desc:"10 fully scripted viral video scripts with hooks, CTA, and B-roll suggestions",                                  price:39.99,stars:40,  cat:"Digital Products",featured:false },
-      { id:"email-seq-001",     emoji:"📧", name:"AI Email Sequence Pack",       desc:"7-email welcome sequence + 5-email sales funnel, fully AI-written and personalized for your brand",               price:44.99,stars:45,  cat:"Digital Products",featured:false },
-      { id:"brand-kit-001",     emoji:"🎨", name:"AI Brand Identity Kit",        desc:"Complete brand kit — logo concepts, color palette, fonts, social templates, and brand voice guide",               price:59.99,stars:60,  cat:"Digital Products",featured:false },
-      { id:"crypto-signals-001",emoji:"📈", name:"Titan Crypto Signal Pack",     desc:"30-day AI-powered crypto market signals, entry/exit alerts via Telegram — Bitcoin, ETH, altcoins",               price:89.99,stars:90,  cat:"Finance",         featured:false },
-      { id:"consulting-001",    emoji:"💼", name:"1-Hour AI Strategy Session",   desc:"Personal 1-on-1 consultation on implementing AI in your business with a custom action plan",                      price:150,  stars:150, cat:"Consulting",      featured:true  },
-      { id:"avatar-mint-001",   emoji:"👾", name:"Eve Avatar Early Access",      desc:"Early access to Eve AI companion desktop avatar — personalized AI presence for your desktop",                     price:99,   stars:100, cat:"Premium Access",  featured:false },
-      { id:"titan-vip-001",     emoji:"👑", name:"Titan VIP Monthly Access",     desc:"Monthly: unlimited AI consultations, priority support, early access to all new tools & products",                 price:97,   stars:97,  cat:"Premium Access",  featured:true  },
+      { id:"prompt-pack-500",       emoji:"💡", name:"500 AI Power Prompts",          desc:"500 curated prompts for ChatGPT & Claude — business, marketing, writing, coding, creativity. Delivered instantly.",                   price:25,  stars:25, cat:"Prompt Packs",      featured:true  },
+      { id:"viral-hooks-100",       emoji:"🎣", name:"100 Viral Video Hooks",          desc:"100 scroll-stopping opening lines for TikTok, Reels & YouTube Shorts. Organized by style. Instant delivery.",                            price:20,  stars:20, cat:"Content Creation",  featured:true  },
+      { id:"cold-dm-30",            emoji:"📩", name:"30 Cold DM Templates",           desc:"30 copy-paste DM scripts that get replies. For freelancers, agency owners, and digital sellers. Works on any platform.",                   price:30,  stars:30, cat:"Sales & Outreach",  featured:true  },
+      { id:"email-sequence-7",      emoji:"📧", name:"7-Email Welcome Sequence",       desc:"Complete 7-email nurture sequence with subject lines, full body copy, and CTAs. Fill in your brand name and go.",                         price:40,  stars:40, cat:"Email Marketing",   featured:true  },
+      { id:"instagram-100",         emoji:"📸", name:"100 Instagram Captions",         desc:"100 ready-to-post captions for digital entrepreneurs. Motivational, promo, BTS, and engagement styles. Copy, paste, post.",               price:25,  stars:25, cat:"Content Creation",  featured:false },
+      { id:"yt-scripts-5",          emoji:"🎬", name:"5 YouTube Script Templates",     desc:"5 fill-in-the-blank script frameworks for YouTube: tutorial, listicle, story, opinion, case study. Fully structured.",                    price:35,  stars:35, cat:"Content Creation",  featured:false },
+      { id:"freelancer-kit",        emoji:"💼", name:"Freelancer Starter Kit",         desc:"Proposal template, rate guide, onboarding checklist, 10 cold email scripts, and 5 contract clauses. Launch your freelance business today.", price:40,  stars:40, cat:"Business Tools",    featured:true  },
+      { id:"niche-research-report", emoji:"🔍", name:"Niche Market Research Report",   desc:"Full AI research report on any niche you choose: competitors, audience, content gaps, monetization angles, 30-day entry plan.",           price:50,  stars:50, cat:"Research",          featured:true  },
     ];
 
     let cart = [];
